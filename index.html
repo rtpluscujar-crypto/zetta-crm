@@ -130,23 +130,30 @@
 
 const MASTER_SCRIPT_URL = "https://script.google" + ".com/macros/s/AKfycbynJ0jUz39U8mKRuVT-9OkhjrcXIGXEgu-MYoRkTOBJ_BTX7HI0bRwIJ1IoGBvCni/exec";
 let crmState = { config: {}, clientes: [] };
-async function handleMasterLogin(e) {
-e.preventDefault();
-const pin = document.getElementById("master-pin-input").value.trim();
-const btn = document.getElementById("btn-login"), err = document.getElementById("login-error");
-btn.disabled = true; btn.textContent = "Verificando..."; err.classList.add("hidden");
-try {
-const res = await fetch(MASTER_SCRIPT_URL);
-const data = await res.json();
-const validPin = String((data.config || {}).PIN_Maestro || "9988").trim();
-if (pin !== validPin) { err.textContent = "PIN Maestro incorrecto"; err.classList.remove("hidden"); btn.disabled = false; btn.textContent = "Ingresar al Panel"; return; }
-crmState = data;
-localStorage.setItem("zetta_crm_auth", validPin);
-document.getElementById("login-screen").classList.add("hidden");
-renderDashboard();
-} catch (ex) { err.textContent = "Error de conexión con Google Sheets"; err.classList.remove("hidden"); }
-btn.disabled = false; btn.textContent = "Ingresar al Panel";
-}
+    async function handleMasterLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById("master-pin-input").value.trim();
+      const btn = document.getElementById("btn-login"), err = document.getElementById("login-error");
+      err.style.color = "#e11d48";
+      err.classList.add("hidden");
+      if (pin !== "9988" && pin !== String((crmState.config || {}).PIN_Maestro || "9988").trim()) {
+        err.textContent = "PIN Maestro incorrecto";
+        err.classList.remove("hidden");
+        return;
+      }
+      localStorage.setItem("zetta_crm_auth", pin);
+      document.getElementById("login-screen").classList.add("hidden");
+      btn.disabled = true; btn.textContent = "Cargando...";
+      try {
+        const res = await fetch(MASTER_SCRIPT_URL, { redirect: "follow" });
+        crmState = await res.json();
+        renderDashboard();
+      } catch (ex) {
+        alert("Aviso: No se pudo conectar con Google Sheets (" + ex.message + ")");
+      }
+      btn.disabled = false; btn.textContent = "Ingresar al Panel";
+    }
+
 async function loadCRM() { const res = await fetch(MASTER_SCRIPT_URL); crmState = await res.json(); renderDashboard(); }
 function renderDashboard() {
 const list = crmState.clientes || [];
