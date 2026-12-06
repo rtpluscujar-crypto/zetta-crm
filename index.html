@@ -218,7 +218,7 @@ btn.disabled = false; btn.textContent = "Crear Tienda y Generar QR";
       document.getElementById("qr-wa-share").onclick = () => {
         const phone = String(c.WhatsApp_Dueno || "").replace(/\D/g, "");
         const msg = "🚀 *¡Bienvenido a ZettaApps, " + c.Nombre_Negocio + "!*\n\nTu catálogo digital ya está activo:\n\n🛍️ *Enlace Público / QR para tus clientes:*\n" + pubUrl + "\n\n⚙️ *Tu Enlace Privado de Administración:*\n" + admUrl + "\n🔑 *PIN Admin:* " + (c.PIN_Admin || "1234") + "\n\n¡Mucho éxito en tus ventas!";
-        window.open("https://wa.me" + phone + "?text=" + encodeURIComponent(msg), "_blank");
+        window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg), "_blank");
       };
       document.getElementById("qr-modal").classList.remove("hidden");
     }
@@ -229,7 +229,7 @@ btn.disabled = false; btn.textContent = "Crear Tienda y Generar QR";
       const phone = String(c.WhatsApp_Dueno || "").replace(/\D/g, "");
       const corte = String(c.Fecha_Corte || "").slice(0, 10);
       const msg = "Hola *" + (c.Dueno || c.Nombre_Negocio) + "* 👋, te saludamos de *ZettaApps*.\n\nTe recordamos que tu plan *" + c.Plan + "* ($" + c.Monto_USD + " USD) tiene fecha de corte el *" + corte + "*.\n\nAvísanos por aquí cuando realices tu pago para renovar tu servicio sin interrupciones. ¡Gracias!";
-      window.open("https://wa.me" + phone + "?text=" + encodeURIComponent(msg), "_blank");
+      window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg), "_blank");
     }
 
     async function toggleStatus(idCliente, nuevoEstado) {
