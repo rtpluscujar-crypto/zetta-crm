@@ -131,9 +131,9 @@
 
 const MASTER_SCRIPT_URL = "https://script.google" + ".com/macros/s/AKfycbynJ0jUz39U8mKRuVT-9OkhjrcXIGXEgu-MYoRkTOBJ_BTX7HI0bRwIJ1IoGBvCni/exec";
 let crmState = { config: {}, clientes: [] };
-          if (e) e.preventDefault();
+async function handleMasterLogin(e) {
+      if (e) e.preventDefault();
 
-      e.preventDefault();
       const pin = document.getElementById("master-pin-input").value.trim();
       const btn = document.getElementById("btn-login"), err = document.getElementById("login-error");
       err.style.color = "#e11d48";
