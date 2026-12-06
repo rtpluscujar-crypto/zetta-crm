@@ -204,35 +204,40 @@ if (out.ok) { closeModal("new-client-modal"); await loadCRM(); openQRModal(out.i
 } catch (err) { alert("Error creando tienda: " + err.message); }
 btn.disabled = false; btn.textContent = "Crear Tienda y Generar QR";
 }
-function openQRModal(idCliente) {
-const c = (crmState.clientes || []).find(x => String(x.ID_Cliente) === String(idCliente));
-if (!c) return;
-const base = String((crmState.config || {}).URL_Apps_Clientes || "").trim();
-const clean = base.endsWith("/") ? base : base + "/";
-const pubUrl = ${clean}?tienda=${c.Sheet_ID}, admUrl = ${clean}?tienda=${c.Sheet_ID}&admin=1;
-document.getElementById("qr-title").textContent = 📲 ${c.Nombre_Negocio};
-document.getElementById("qr-url-pub").value = pubUrl;
-document.getElementById("qr-url-adm").value = admUrl;
-document.getElementById("qr-img").src = "https://api.qrserver" + .com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(pubUrl)};
-document.getElementById("qr-wa-share").onclick = () => {
-const phone = String(c.WhatsApp_Dueno || "").replace(/\D/g, "");
-const msg = 🚀 *¡Bienvenido a ZettaApps, ${c.Nombre_Negocio}!*\n\nTu catálogo digital ya está activo:\n\n🛍️ *Enlace Público / QR para tus clientes:*\n${pubUrl}\n\n⚙️ *Tu Enlace Privado de Administración:*\n${admUrl}\n🔑 *PIN Admin:* ${c.PIN_Admin || "1234"}\n\n¡Mucho éxito en tus ventas!;
-window.open(https://wa.me{phone}?text=${encodeURIComponent(msg)}, "_blank");
-};
-document.getElementById("qr-modal").classList.remove("hidden");
-}
-function sendReminderWA(idCliente) {
-const c = (crmState.clientes || []).find(x => String(x.ID_Cliente) === String(idCliente));
-if (!c) return;
-const phone = String(c.WhatsApp_Dueno || "").replace(/\D/g, ""), corte = String(c.Fecha_Corte || "").slice(0, 10);
-const msg = Hola *${c.Dueno || c.Nombre_Negocio}* 👋, te saludamos de *ZettaApps*.\n\nTe recordamos que tu plan *${c.Plan}* ($${c.Monto_USD} USD) tiene fecha de corte el *${corte}*.\n\nAvísanos por aquí cuando realices tu pago para renovar tu servicio sin interrupciones. ¡Gracias!;
-window.open(https://wa.me{phone}?text=${encodeURIComponent(msg)}, "_blank");
-}
-async function toggleStatus(idCliente, nuevoEstado) {
-if (!confirm(¿Cambiar estado del comercio a ${nuevoEstado}?)) return;
-await fetch(MASTER_SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "toggleStatus", idCliente, nuevoEstado }) });
-await loadCRM();
-}
+    function openQRModal(idCliente) {
+      const c = (crmState.clientes || []).find(x => String(x.ID_Cliente) === String(idCliente));
+      if (!c) return;
+      const base = String((crmState.config || {}).URL_Apps_Clientes || "").trim();
+      const clean = base.endsWith("/") ? base : base + "/";
+      const pubUrl = clean + "?tienda=" + c.Sheet_ID;
+      const admUrl = clean + "?tienda=" + c.Sheet_ID + "&admin=1";
+      document.getElementById("qr-title").textContent = "📲 " + c.Nombre_Negocio;
+      document.getElementById("qr-url-pub").value = pubUrl;
+      document.getElementById("qr-url-adm").value = admUrl;
+      document.getElementById("qr-img").src = "https://api.qrserver" + ".com/v1/create-qr-code/?size=250x250&data=" + encodeURIComponent(pubUrl);
+      document.getElementById("qr-wa-share").onclick = () => {
+        const phone = String(c.WhatsApp_Dueno || "").replace(/\D/g, "");
+        const msg = "🚀 *¡Bienvenido a ZettaApps, " + c.Nombre_Negocio + "!*\n\nTu catálogo digital ya está activo:\n\n🛍️ *Enlace Público / QR para tus clientes:*\n" + pubUrl + "\n\n⚙️ *Tu Enlace Privado de Administración:*\n" + admUrl + "\n🔑 *PIN Admin:* " + (c.PIN_Admin || "1234") + "\n\n¡Mucho éxito en tus ventas!";
+        window.open("https://wa.me" + phone + "?text=" + encodeURIComponent(msg), "_blank");
+      };
+      document.getElementById("qr-modal").classList.remove("hidden");
+    }
+
+    function sendReminderWA(idCliente) {
+      const c = (crmState.clientes || []).find(x => String(x.ID_Cliente) === String(idCliente));
+      if (!c) return;
+      const phone = String(c.WhatsApp_Dueno || "").replace(/\D/g, "");
+      const corte = String(c.Fecha_Corte || "").slice(0, 10);
+      const msg = "Hola *" + (c.Dueno || c.Nombre_Negocio) + "* 👋, te saludamos de *ZettaApps*.\n\nTe recordamos que tu plan *" + c.Plan + "* ($" + c.Monto_USD + " USD) tiene fecha de corte el *" + corte + "*.\n\nAvísanos por aquí cuando realices tu pago para renovar tu servicio sin interrupciones. ¡Gracias!";
+      window.open("https://wa.me" + phone + "?text=" + encodeURIComponent(msg), "_blank");
+    }
+
+    async function toggleStatus(idCliente, nuevoEstado) {
+      if (!confirm("¿Cambiar estado del comercio a " + nuevoEstado + "?")) return;
+      await fetch(MASTER_SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "toggleStatus", idCliente, nuevoEstado }) });
+      await loadCRM();
+    }
+
 function copyField(id) { const el = document.getElementById(id); el.select(); navigator.clipboard.writeText(el.value); alert("Enlace copiado"); }
 window.addEventListener("DOMContentLoaded", async () => {
 const saved = localStorage.getItem("zetta_crm_auth");
